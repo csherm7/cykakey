@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Random Post‑Punk Song Picker</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --card: #111824;
+      --text: #e8eef7;
+      --muted: #a8b3c5;
+      --accent: #6aa7ff;
+      --border: rgba(255,255,255,0.08);
+      --shadow: 0 10px 30px rgba(0,0,0,0.45);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 700px at 20% 10%, rgba(106,167,255,0.18), transparent 60%),
+                  radial-gradient(900px 600px at 90% 30%, rgba(186,106,255,0.10), transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.35;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 22px 16px 28px;
+    }
+    header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 10px 2px 14px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0;
+      letter-spacing: 0.2px;
+    }
+    .sub {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 6px 2px;
+    }
+    select, button {
+      width: 100%;
+      appearance: none;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(17,24,36,0.8);
+      color: var(--text);
+      padding: 12px 12px;
+      font-size: 15px;
+      outline: none;
+    }
+    select {
+      padding-right: 36px;
+      background-image:
+        linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+        linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position:
+        calc(100% - 18px) 55%,
+        calc(100% - 12px) 55%;
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 650;
+      letter-spacing: 0.2px;
+    }
+    button.primary {
+      border-color: rgba(106,167,255,0.35);
+      background: linear-gradient(180deg, rgba(106,167,255,0.22), rgba(106,167,255,0.10));
+    }
+    button:active { transform: translateY(1px); }
+    .content {
+      padding: 16px 14px 18px;
+      display: grid;
+      gap: 12px;
+    }
+    .titleline {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .big {
+      font-size: 22px;
+      margin: 0;
+      letter-spacing: 0.2px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 12px;
+      background: rgba(255,255,255,0.02);
+      white-space: nowrap;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .grid { grid-template-columns: 1fr 1fr; }
+      .controls { grid-template-columns: 1fr 1fr 1fr; }
+      .controls .span2 { grid-column: span 2; }
+    }
+    .kv {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 12px;
+      background: rgba(17,24,36,0.55);
+    }
+    .k {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .v {
+      font-family: var(--mono);
+      font-size: 14px;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 0 14px 14px;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: rgba(17,24,36,0.92);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease;
+      font-size: 13px;
+    }
+    .toast.show { opacity: 1; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Random Post‑Punk Song Picker</h1>
+        <div class="sub">Tap the button — get a song, key, BPM, and progression. Works offline once saved.</div>
+      </div>
+      <div class="pill" id="countPill">Loaded: 0 songs</div>
+    </header>
+
+    <div class="card">
+      <div class="controls">
+        <div>
+          <label for="bandSelect">Band filter</label>
+          <select id="bandSelect"></select>
+        </div>
+        <div>
+          <label for="modeSelect">Random mode</label>
+          <select id="modeSelect">
+            <option value="any">Any song (filtered)</option>
+            <option value="band">Same band as current</option>
+          </select>
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button class="primary" id="randBtn">🎲 Random song</button>
+        </div>
+        <div class="span2">
+          <label>&nbsp;</label>
+          <div class="row">
+            <button id="copyBtn">📋 Copy</button>
+            <button id="nextBtn">➡️ Next (no repeats)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+        <div class="titleline">
+          <h2 class="big" id="songTitle">—</h2>
+          <div class="pill" id="bandPill">Band: —</div>
+        </div>
+
+        <div class="grid">
+          <div class="kv">
+            <div class="k">Key</div>
+            <div class="v" id="keyVal">—</div>
+          </div>
+          <div class="kv">
+            <div class="k">BPM</div>
+            <div class="v" id="bpmVal">—</div>
+          </div>
+          <div class="kv">
+            <div class="k">Chord progression</div>
+            <div class="v" id="chordsVal">—</div>
+          </div>
+          <div class="kv">
+            <div class="k">Roman numerals</div>
+            <div class="v" id="romanVal">—</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div>Tip: On iPhone Safari → <b>Share</b> → <b>Add to Home Screen</b> for an app-like shortcut.</div>
+        <div><span id="sourceLine"></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copied</div>
+
+  <script>
+    // Embedded dataset (exported from your XLSX)
+    const SONGS = [{"ID": 32, "Band": "Chernikovskaya Hata", "Song": "Белая ночь", "Key": "A minor", "BPM": 124, "Chord_Progression": "Am – F – C – G", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 47, "Band": "Chernikovskaya Hata", "Song": "Грусть", "Key": "E minor", "BPM": 124, "Chord_Progression": "Em – C – G – D", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 45, "Band": "Chernikovskaya Hata", "Song": "Далеко", "Key": "A minor", "BPM": 120, "Chord_Progression": "Am – F – C – G", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 34, "Band": "Chernikovskaya Hata", "Song": "Девочка", "Key": "E minor", "BPM": 122, "Chord_Progression": "Em – C – G – D", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 43, "Band": "Chernikovskaya Hata", "Song": "Лето", "Key": "C minor", "BPM": 122, "Chord_Progression": "Cm – Ab – Eb – Bb", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 33, "Band": "Chernikovskaya Hata", "Song": "Ночь", "Key": "D minor", "BPM": 118, "Chord_Progression": "Dm – C – Bb – C", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 44, "Band": "Chernikovskaya Hata", "Song": "Пепел", "Key": "F minor", "BPM": 118, "Chord_Progression": "Fm – Eb – Db – Eb", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 48, "Band": "Chernikovskaya Hata", "Song": "Письмо", "Key": "B minor", "BPM": 118, "Chord_Progression": "Bm – G – D – A", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 49, "Band": "Chernikovskaya Hata", "Song": "Сияние", "Key": "G minor", "BPM": 120, "Chord_Progression": "Gm – F – Eb – F", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 46, "Band": "Chernikovskaya Hata", "Song": "Трамвай", "Key": "D minor", "BPM": 116, "Chord_Progression": "Dm – C – Bb – A", "Roman_Numerals": "i–VII–VI–V"}, {"ID": 26, "Band": "Human Tetris", "Song": "Another Day", "Key": "F minor", "BPM": 116, "Chord_Progression": "Fm – Db – Eb – Db", "Roman_Numerals": "i–VI–VII–VI"}, {"ID": 28, "Band": "Human Tetris", "Song": "Cold Wind", "Key": "D minor", "BPM": 126, "Chord_Progression": "Dm – C – Bb – A", "Roman_Numerals": "i–VII–VI–V"}, {"ID": 29, "Band": "Human Tetris", "Song": "Dark Stars", "Key": "A minor", "BPM": 120, "Chord_Progression": "Am – F – G – E", "Roman_Numerals": "i–VI–VII–V"}, {"ID": 30, "Band": "Human Tetris", "Song": "Falling", "Key": "C minor", "BPM": 118, "Chord_Progression": "Cm – Bb – Ab – Bb", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 22, "Band": "Human Tetris", "Song": "Insanity", "Key": "D minor", "BPM": 120, "Chord_Progression": "Dm – F – C – Bb", "Roman_Numerals": "i–III–VII–VI"}, {"ID": 31, "Band": "Human Tetris", "Song": "Melancholy", "Key": "F# minor", "BPM": 122, "Chord_Progression": "F#m – D – A – E", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 24, "Band": "Human Tetris", "Song": "Memories", "Key": "E minor", "BPM": 122, "Chord_Progression": "Em – C – G – D", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 23, "Band": "Human Tetris", "Song": "September", "Key": "A minor", "BPM": 128, "Chord_Progression": "Am – G – F – E", "Roman_Numerals": "i–VII–VI–V"}, {"ID": 25, "Band": "Human Tetris", "Song": "Shivering", "Key": "B minor", "BPM": 118, "Chord_Progression": "Bm – G – A – F#m", "Roman_Numerals": "i–VI–VII–v"}, {"ID": 27, "Band": "Human Tetris", "Song": "Sound of Waves", "Key": "G minor", "BPM": 124, "Chord_Progression": "Gm – Eb – Bb – F", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 21, "Band": "Human Tetris", "Song": "Things I Don’t Need", "Key": "C minor", "BPM": 124, "Chord_Progression": "Cm – Ab – Eb – Bb", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 10, "Band": "Molchat Doma", "Song": "Белая Полоса", "Key": "D minor", "BPM": 118, "Chord_Progression": "Dm – C – Bb – C", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 7, "Band": "Molchat Doma", "Song": "Волны", "Key": "C minor", "BPM": 120, "Chord_Progression": "Cm – Ab – Eb – Bb", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 9, "Band": "Molchat Doma", "Song": "Дискотека", "Key": "F minor", "BPM": 128, "Chord_Progression": "Fm – Eb – Db – Eb", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 5, "Band": "Molchat Doma", "Song": "Звёзды", "Key": "A minor", "BPM": 122, "Chord_Progression": "Am – F – C – G", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 2, "Band": "Molchat Doma", "Song": "Клетка", "Key": "G minor", "BPM": 124, "Chord_Progression": "Gm – Eb – Bb – F", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 6, "Band": "Molchat Doma", "Song": "Люди Надоели", "Key": "B minor", "BPM": 116, "Chord_Progression": "Bm – G – D – A", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 4, "Band": "Molchat Doma", "Song": "На Дне", "Key": "E minor", "BPM": 120, "Chord_Progression": "Em – C – G – D", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 8, "Band": "Molchat Doma", "Song": "Обрекаю", "Key": "E minor", "BPM": 114, "Chord_Progression": "Em – G – D – C", "Roman_Numerals": "i–III–VII–VI"}, {"ID": 1, "Band": "Molchat Doma", "Song": "Судно (Boris Ryzhy)", "Key": "F minor", "BPM": 126, "Chord_Progression": "Fm – Db – Ab – Eb", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 3, "Band": "Molchat Doma", "Song": "Тоска", "Key": "D minor", "BPM": 118, "Chord_Progression": "Dm – Bb – F – C", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 19, "Band": "Nürnberg", "Song": "Ahida", "Key": "A minor", "BPM": 116, "Chord_Progression": "Am – G – F – G", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 11, "Band": "Nürnberg", "Song": "Biessensoŭnaść", "Key": "E minor", "BPM": 112, "Chord_Progression": "Em – C – Em – C", "Roman_Numerals": "i–VI"}, {"ID": 17, "Band": "Nürnberg", "Song": "Poŭnia", "Key": "C minor", "BPM": 112, "Chord_Progression": "Cm – Ab – Cm – Ab", "Roman_Numerals": "i–VI"}, {"ID": 12, "Band": "Nürnberg", "Song": "Razbityje Sny", "Key": "A minor", "BPM": 118, "Chord_Progression": "Am – F – C – G", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 20, "Band": "Nürnberg", "Song": "Sien", "Key": "B minor", "BPM": 118, "Chord_Progression": "Bm – D – G – A", "Roman_Numerals": "i–III–VI–VII"}, {"ID": 13, "Band": "Nürnberg", "Song": "Skryvaj", "Key": "B minor", "BPM": 120, "Chord_Progression": "Bm – G – D – A", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 18, "Band": "Nürnberg", "Song": "Son", "Key": "E minor", "BPM": 114, "Chord_Progression": "Em – D – C – D", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 16, "Band": "Nürnberg", "Song": "Tam", "Key": "G minor", "BPM": 108, "Chord_Progression": "Gm – F – Eb – F", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 14, "Band": "Nürnberg", "Song": "Valasy", "Key": "F# minor", "BPM": 116, "Chord_Progression": "F#m – D – A – E", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 15, "Band": "Nürnberg", "Song": "Zorki", "Key": "D minor", "BPM": 110, "Chord_Progression": "Dm – Bb – C – Bb", "Roman_Numerals": "i–VI–VII–VI"}, {"ID": 63, "Band": "Елешв", "Song": "Забвение", "Key": "G minor", "BPM": 108, "Chord_Progression": "Gm – Eb (loop)", "Roman_Numerals": "i–VI"}, {"ID": 62, "Band": "Елешв", "Song": "Лабиринт", "Key": "B minor", "BPM": 114, "Chord_Progression": "Bm – A – G – A", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 59, "Band": "Елешв", "Song": "Ночь", "Key": "C minor", "BPM": 112, "Chord_Progression": "Cm – Ab (loop)", "Roman_Numerals": "i–VI"}, {"ID": 39, "Band": "Елешв", "Song": "Пустота", "Key": "D minor", "BPM": 114, "Chord_Progression": "Dm – C – Bb – C", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 61, "Band": "Елешв", "Song": "Свет", "Key": "E minor", "BPM": 118, "Chord_Progression": "Em – C – G – D", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 58, "Band": "Елешв", "Song": "Снег", "Key": "F# minor", "BPM": 114, "Chord_Progression": "F#m – E – D – E", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 60, "Band": "Елешв", "Song": "Стены", "Key": "A minor", "BPM": 116, "Chord_Progression": "Am – G – F – E", "Roman_Numerals": "i–VII–VI–V"}, {"ID": 38, "Band": "Елешв", "Song": "Туман", "Key": "F minor", "BPM": 112, "Chord_Progression": "Fm – Db (loop)", "Roman_Numerals": "i–VI"}, {"ID": 57, "Band": "Елешв", "Song": "Холод", "Key": "D minor", "BPM": 110, "Chord_Progression": "Dm – Bb (loop)", "Roman_Numerals": "i–VI"}, {"ID": 41, "Band": "Наверное Радость", "Song": "Весна", "Key": "A minor", "BPM": 118, "Chord_Progression": "Am – G – F – E", "Roman_Numerals": "i–VII–VI–V"}, {"ID": 40, "Band": "Наверное Радость", "Song": "Город", "Key": "E minor", "BPM": 120, "Chord_Progression": "Em – C – G – D", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 70, "Band": "Наверное Радость", "Song": "Дождь", "Key": "G minor", "BPM": 120, "Chord_Progression": "Gm – F – Eb – D", "Roman_Numerals": "i–VII–VI–V"}, {"ID": 66, "Band": "Наверное Радость", "Song": "Зима", "Key": "D minor", "BPM": 116, "Chord_Progression": "Dm – Bb – F – C", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 67, "Band": "Наверное Радость", "Song": "Кино", "Key": "C minor", "BPM": 120, "Chord_Progression": "Cm – Bb – Ab – Bb", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 64, "Band": "Наверное Радость", "Song": "Пепел", "Key": "E minor", "BPM": 122, "Chord_Progression": "Em – C – G – D", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 65, "Band": "Наверное Радость", "Song": "Слова", "Key": "A minor", "BPM": 118, "Chord_Progression": "Am – G – F – G", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 42, "Band": "Наверное Радость", "Song": "Тени", "Key": "C minor", "BPM": 122, "Chord_Progression": "Cm – Ab – Eb – Bb", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 69, "Band": "Наверное Радость", "Song": "Тихо", "Key": "B minor", "BPM": 114, "Chord_Progression": "Bm – G (loop)", "Roman_Numerals": "i–VI"}, {"ID": 68, "Band": "Наверное Радость", "Song": "Туман", "Key": "F minor", "BPM": 118, "Chord_Progression": "Fm – Db – Ab – Eb", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 37, "Band": "Перемотка", "Song": "Встреча", "Key": "B minor", "BPM": 118, "Chord_Progression": "Bm – G – D – A", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 50, "Band": "Перемотка", "Song": "Дом", "Key": "E minor", "BPM": 118, "Chord_Progression": "Em – C – G – D", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 36, "Band": "Перемотка", "Song": "Мир", "Key": "G minor", "BPM": 116, "Chord_Progression": "Gm – F – Eb – F", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 51, "Band": "Перемотка", "Song": "Мост", "Key": "A minor", "BPM": 116, "Chord_Progression": "Am – G – F – G", "Roman_Numerals": "i–VII–VI–VII"}, {"ID": 52, "Band": "Перемотка", "Song": "Небо", "Key": "C minor", "BPM": 122, "Chord_Progression": "Cm – Ab – Eb – Bb", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 53, "Band": "Перемотка", "Song": "Память", "Key": "D minor", "BPM": 114, "Chord_Progression": "Dm – Bb (loop)", "Roman_Numerals": "i–VI"}, {"ID": 56, "Band": "Перемотка", "Song": "Пыль", "Key": "G minor", "BPM": 112, "Chord_Progression": "Gm – Eb (loop)", "Roman_Numerals": "i–VI"}, {"ID": 54, "Band": "Перемотка", "Song": "Сон", "Key": "F minor", "BPM": 120, "Chord_Progression": "Fm – Db – Ab – Eb", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 35, "Band": "Перемотка", "Song": "Старое кино", "Key": "C minor", "BPM": 120, "Chord_Progression": "Cm – Ab – Eb – Bb", "Roman_Numerals": "i–VI–III–VII"}, {"ID": 55, "Band": "Перемотка", "Song": "Шум", "Key": "B minor", "BPM": 118, "Chord_Progression": "Bm – A – G – A", "Roman_Numerals": "i–VII–VI–VII"}];
+
+    const els = {
+      bandSelect: document.getElementById('bandSelect'),
+      modeSelect: document.getElementById('modeSelect'),
+      randBtn: document.getElementById('randBtn'),
+      nextBtn: document.getElementById('nextBtn'),
+      copyBtn: document.getElementById('copyBtn'),
+      countPill: document.getElementById('countPill'),
+      songTitle: document.getElementById('songTitle'),
+      bandPill: document.getElementById('bandPill'),
+      keyVal: document.getElementById('keyVal'),
+      bpmVal: document.getElementById('bpmVal'),
+      chordsVal: document.getElementById('chordsVal'),
+      romanVal: document.getElementById('romanVal'),
+      toast: document.getElementById('toast'),
+      sourceLine: document.getElementById('sourceLine'),
+    };
+
+    let current = null;
+    let queue = [];
+    let lastPickId = null;
+
+    function uniq(arr) { return [...new Set(arr)]; }
+
+    function byBandFiltered() {
+      const band = els.bandSelect.value;
+      if (band === '__all__') return SONGS.slice();
+      return SONGS.filter(s => s.Band === band);
+    }
+
+    function pickRandom(list) {
+      if (!list.length) return null;
+      const idx = Math.floor(Math.random() * list.length);
+      return list[idx];
+    }
+
+    function showSong(s) {
+      if (!s) return;
+      current = s;
+      lastPickId = s.ID;
+      els.songTitle.textContent = s.Song;
+      els.bandPill.textContent = `Band: ${s.Band}`;
+      els.keyVal.textContent = s.Key ?? '—';
+      els.bpmVal.textContent = (s.BPM !== undefined && s.BPM !== null) ? String(s.BPM) : '—';
+      els.chordsVal.textContent = s.Chord_Progression ?? '—';
+      els.romanVal.textContent = s.Roman_Numerals ?? '—';
+      els.sourceLine.textContent = `Dataset size: ${SONGS.length}`;
+    }
+
+    function toast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add('show');
+      setTimeout(() => els.toast.classList.remove('show'), 850);
+    }
+
+    async function copyCurrent() {
+      if (!current) return;
+      const line = `${current.Band} — ${current.Song} | ${current.Key} | ${current.BPM} BPM | ${current.Chord_Progression} (${current.Roman_Numerals})`;
+      try {
+        await navigator.clipboard.writeText(line);
+        toast("Copied");
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = line;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast("Copied");
+      }
+    }
+
+    function buildQueue(list) {
+      const a = list.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      if (a.length > 1 && lastPickId !== null && a[0].ID === lastPickId) {
+        [a[0], a[1]] = [a[1], a[0]];
+      }
+      queue = a;
+    }
+
+    function nextNoRepeat() {
+      let list = byBandFiltered();
+      if (els.modeSelect.value === 'band' && current) {
+        list = SONGS.filter(s => s.Band === current.Band);
+      }
+      if (!queue.length) buildQueue(list);
+      const s = queue.shift();
+      if (s) showSong(s);
+    }
+
+    function randomPick() {
+      let list = byBandFiltered();
+      if (els.modeSelect.value === 'band' && current) {
+        list = SONGS.filter(s => s.Band === current.Band);
+      }
+      let candidate = pickRandom(list);
+      if (candidate && list.length > 1 && lastPickId !== null) {
+        let guard = 0;
+        while (candidate.ID === lastPickId && guard < 12) {
+          candidate = pickRandom(list);
+          guard++;
+        }
+      }
+      showSong(candidate);
+      queue = [];
+    }
+
+    function init() {
+      const bands = uniq(SONGS.map(s => s.Band)).sort((a,b)=>a.localeCompare(b));
+      els.bandSelect.innerHTML = `<option value="__all__">All bands</option>` +
+        bands.map(b => `<option value="${b.replaceAll('"','&quot;')}">${b}</option>`).join('');
+
+      els.countPill.textContent = `Loaded: ${SONGS.length} songs`;
+
+      els.randBtn.addEventListener('click', randomPick);
+      els.nextBtn.addEventListener('click', nextNoRepeat);
+      els.copyBtn.addEventListener('click', copyCurrent);
+      els.bandSelect.addEventListener('change', () => { queue = []; randomPick(); });
+
+      randomPick();
+    }
+
+    init();
+  </script>
+</body>
+</html>
